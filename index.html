@@ -1,0 +1,1391 @@
+<!doctype html>
+<html lang="id">
+    <head>
+        <meta charset="utf-8">
+        <meta http-equiv="X-UA-Compatible" content="IE=edge">
+        <meta name="viewport" content="initial-scale=1,user-scalable=no,maximum-scale=1,width=device-width">
+        <meta name="mobile-web-app-capable" content="yes">
+        <meta name="apple-mobile-web-app-capable" content="yes">
+        <link rel="stylesheet" href="css/leaflet.css">
+        <link rel="stylesheet" href="css/L.Control.Layers.Tree.css">
+        <link rel="stylesheet" href="css/qgis2web.css">
+        <link rel="stylesheet" href="css/fontawesome-all.min.css">
+        <link rel="stylesheet" href="css/leaflet.photon.css">
+        <link rel="stylesheet" href="css/leaflet-measure.css">
+        <style>
+        html, body, #map {
+            width: 100%;
+            height: 100%;
+            padding: 0;
+            margin: 0;
+        }
+        .brandmark img{background:transparent}
+table{border-collapse:collapse;width:100%;font-size:11px;margin-top:8px}
+table th,table td{padding:6px 5px;border-bottom:1px solid #e2ebef;text-align:left;vertical-align:top}
+table th{color:#54717f;font-weight:700}
+#roadsToggle{accent-color:#0b8792}
+</style>
+        <title>Blue-Green Atlas Cirebon | UNESA PWK</title>
+        <script src="data/Jalan_8.js"></script>
+    
+<style>
+:root{--navy:#092d43;--teal:#087f8c;--aqua:#dff4f5;--ink:#173447;--muted:#6b8290;--line:#dce8ed;--surface:#fff;--bg:#eef4f6}
+*{box-sizing:border-box}
+html,body,#map{width:100%;height:100%;margin:0;padding:0}
+body{font-family:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;background:var(--bg);color:var(--ink);overflow:hidden}
+#map{position:absolute;inset:0;z-index:1;background:#e7eff1}
+.topbar{position:absolute;z-index:1000;top:14px;left:18px;right:18px;height:66px;border:1px solid rgba(255,255,255,.8);border-radius:20px;background:rgba(255,255,255,.94);backdrop-filter:blur(14px);box-shadow:0 8px 28px #0b34401a;display:flex;align-items:center;padding:0 20px;gap:20px}
+.brand{display:flex;align-items:center;gap:11px;min-width:260px}
+.brandmark{width:42px;height:42px;border-radius:13px;background:linear-gradient(145deg,#0b7890,#20b5b1);display:grid;place-items:center;color:white;font-size:21px;font-weight:800}
+.brand strong{display:block;font-size:17px;letter-spacing:-.3px;color:var(--navy)}
+.brand small{font-size:9px;letter-spacing:2px;color:#78909c;font-weight:800}
+.nav{display:flex;gap:6px;margin:auto}
+.nav button,.iconbtn{border:0;background:transparent;color:#587180;padding:11px 16px;border-radius:30px;font-weight:650;cursor:pointer}
+.nav button.active,.nav button:hover{background:var(--navy);color:white}
+.header-actions{display:flex;gap:8px}
+.iconbtn{background:#f0f6f7;font-size:13px}
+.panel{position:absolute;z-index:900;top:96px;bottom:18px;width:340px;border-radius:22px;background:rgba(255,255,255,.96);box-shadow:0 10px 35px #092d4322;border:1px solid white;overflow:auto;padding:20px}
+.left{left:18px}.right{right:18px;width:310px}
+.eyebrow{font-size:10px;font-weight:800;letter-spacing:2px;color:#0b9ba5;text-transform:uppercase}
+.panel h1{font-size:23px;line-height:1.1;margin:8px 0;color:var(--navy);letter-spacing:-.7px}
+.sub{font-size:12px;color:var(--muted);line-height:1.55;margin:8px 0 18px}
+.tabs{display:flex;gap:5px;background:#edf5f7;border-radius:14px;padding:4px;margin:14px 0}
+.tabs button{flex:1;border:0;background:transparent;border-radius:11px;padding:10px 5px;font-size:12px;font-weight:700;color:#627d89;cursor:pointer}
+.tabs button.active{background:var(--navy);color:white;box-shadow:0 3px 9px #092d4330}
+.section-title{display:flex;justify-content:space-between;align-items:center;margin:18px 0 9px;font-size:10px;letter-spacing:1.4px;color:#8297a1;font-weight:800;text-transform:uppercase}
+.layer{display:flex;align-items:center;gap:10px;border:1px solid #e5eef1;border-radius:13px;padding:11px;margin:8px 0;background:#fbfdfd;cursor:pointer}
+.layer:hover{border-color:#8dcbd0;background:#f4fbfb}
+.layer input{accent-color:#087f8c;width:16px;height:16px}
+.swatch{width:12px;height:30px;border-radius:6px;flex:none}
+.layer b{display:block;font-size:12px;color:#1b3d50}
+.layer small{display:block;color:#81949d;font-size:10px;line-height:1.4;margin-top:3px}
+.weight{margin-left:auto;background:#e8f4f5;color:#087f8c;font-size:9px;font-weight:800;padding:5px 7px;border-radius:20px;white-space:nowrap}
+.legend{display:grid;grid-template-columns:13px 1fr;gap:9px 8px;font-size:11px;color:#4e6977;align-items:center;margin-top:12px}
+.dot{height:12px;width:12px;border-radius:4px}
+.statgrid{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin:14px 0}
+.stat{border:1px solid var(--line);border-radius:15px;padding:13px;background:#fbfdfd}
+.stat strong{font-size:23px;color:var(--navy);display:block}
+.stat span{font-size:10px;color:var(--muted)}
+.card{border:1px solid var(--line);border-radius:16px;padding:14px;margin:10px 0;background:#fff}
+.card h3{font-size:13px;margin:0 0 7px;color:var(--navy)}
+.card p{font-size:11px;line-height:1.6;color:#617987;margin:0}
+.progress{height:9px;background:#edf2f3;border-radius:9px;overflow:hidden;display:flex;margin:9px 0}
+.progress i{display:block;height:100%}
+.chip{display:inline-block;padding:5px 8px;border-radius:30px;background:#e5f5f4;color:#087f8c;font-size:10px;font-weight:800}
+#detailContent{font-size:12px;line-height:1.6;color:#58717d}
+#detailContent b{color:var(--navy)}
+.methodrow{display:flex;justify-content:space-between;border-bottom:1px solid #edf2f3;padding:8px 0;font-size:11px}
+.methodrow strong{color:#087f8c}
+.map-caption{position:absolute;z-index:800;bottom:26px;left:50%;transform:translateX(-50%);background:#ffffffed;border:1px solid #dce8ed;border-radius:30px;padding:9px 15px;font-size:10px;color:#718792;box-shadow:0 4px 15px #092d4317;white-space:nowrap}
+.leaflet-control-zoom{margin-top:95px!important;margin-left:375px!important;border:0!important;box-shadow:0 3px 15px #092d4320!important}
+.leaflet-control-zoom a{color:var(--navy)!important;border:0!important}
+.leaflet-control-layers,.leaflet-photon,.info,.abstract{display:none!important}
+.leaflet-popup-content-wrapper{border-radius:13px;box-shadow:0 8px 25px #092d4325}
+.leaflet-popup-content{font-size:12px;line-height:1.55}
+.leaflet-popup-content th{text-align:left;color:#66808c;padding-right:12px}
+.leaflet-popup-content td{font-weight:650;color:#173447}
+.leaflet-control-attribution{font-size:9px!important}
+.hidden{display:none!important}
+@media(max-width:900px){
+ .topbar{left:8px;right:8px;top:8px;height:58px;padding:0 10px;border-radius:15px}
+ .brand{min-width:0}.brandmark{width:36px;height:36px}.brand strong{font-size:14px}.brand small{font-size:8px}
+ .nav{gap:0}.nav button{padding:9px 8px;font-size:10px}
+ .header-actions{display:none}
+ .panel{top:auto;bottom:10px;max-height:45vh;width:auto;left:10px;right:10px;border-radius:18px;padding:14px}
+ .right{display:none}
+ .left h1{font-size:18px}.sub{margin-bottom:8px}
+ .layer{padding:8px;margin:5px 0}
+ .leaflet-control-zoom{margin:78px 10px 0 0!important}
+ .map-caption{bottom:calc(45vh + 20px);font-size:9px}
+}
+
+.method-section{margin:14px 0 18px}
+.method-section h3{font-size:13px;color:var(--navy);margin:0 0 8px}
+.method-section p,.method-section li{font-size:11px;line-height:1.6;color:#58717d}
+.method-section ul{padding-left:18px;margin:7px 0}
+.method-table{width:100%;border-collapse:collapse;font-size:10px;margin:8px 0 12px}
+.method-table th{background:#eaf4f5;color:#16475a;text-align:left;padding:8px 6px}
+.method-table td{border-bottom:1px solid #e8eff1;padding:7px 6px;vertical-align:top}
+.method-table td.num{text-align:center;font-weight:800;color:#087f8c;white-space:nowrap}
+.note{padding:11px 12px;border-radius:12px;background:#fff8df;border:1px solid #f2e4a9;color:#69551b;font-size:10px;line-height:1.55;margin:10px 0}
+.formula{background:#092d43;color:#fff;border-radius:13px;padding:13px;font-size:11px;line-height:1.7;overflow-wrap:anywhere}
+.pill{display:inline-block;border-radius:20px;padding:4px 7px;background:#e5f5f4;color:#087f8c;font-size:9px;font-weight:800}
+</style>
+
+</head>
+    <body>
+
+<div class="topbar">
+ <div class="brand"><div class="brandmark" style="background:#fff;display:flex;align-items:center;gap:4px;padding:3px;width:70px">
+<img src="assets/logo-unesa.webp" alt="Logo UNESA" style="width:31px;height:31px;object-fit:contain">
+<img src="assets/logo-pwk.webp" alt="Logo PWK UNESA" style="width:31px;height:31px;object-fit:contain">
+</div><div><strong>BGI Cirebon</strong><small>BLUE-GREEN ATLAS · UNESA PWK</small></div></div>
+ <div class="nav">
+  <button class="active" data-tab="peta">Peta</button>
+  <button data-tab="ringkasan">Ringkasan</button>
+  <button data-tab="metodologi">Metodologi</button>
+  <button data-tab="tentang">Tentang</button>
+ </div>
+ <div class="header-actions"><button class="iconbtn" onclick="map.fitBounds([[-6.8605,108.4986],[-6.6883,108.6175]])">⌖ Fokus wilayah</button></div>
+</div>
+<aside class="panel left">
+ <div class="eyebrow">Atlas BGI · Cirebon</div>
+ <h1 id="panelTitle">Eksplorasi peta</h1>
+ <p class="sub" id="panelSub">Jelajahi prioritas pengembangan Blue-Green Infrastructure berdasarkan empat parameter spasial.</p>
+ <div class="tabs">
+  <button class="active" data-view="layer">◈ Layer</button><button data-view="filter">▽ Filter</button><button data-view="stat">▥ Statistik</button>
+ </div>
+ <div id="layerView">
+  <div class="section-title">Peta analisis <span>Bobot</span></div>
+  <label class="layer"><input type="radio" name="thematic" value="priority" checked><span class="swatch" style="background:linear-gradient(#218b3d,#f5d51b,#f28c22,#dc3038)"></span><span><b>Prioritas pengembangan BGI</b><small>Hasil akhir Weighted Overlay · 4 kelas</small></span><span class="weight">HASIL</span></label>
+  <label class="layer"><input type="radio" name="thematic" value="land"><span class="swatch" style="background:#d8b66d"></span><span><b>Penggunaan lahan</b><small>Esri Land Cover · 9 kategori</small></span><span class="weight">40%</span></label>
+  <label class="layer"><input type="radio" name="thematic" value="slope"><span class="swatch" style="background:#d92b2b"></span><span><b>Kemiringan lereng</b><small>0–8%, 8–15%, dan &gt;15%</small></span><span class="weight">25%</span></label>
+  <label class="layer"><input type="radio" name="thematic" value="elev"><span class="swatch" style="background:#e5d500"></span><span><b>Elevasi lahan</b><small>0–25 m, 25–100 m, dan &gt;100 m</small></span><span class="weight">25%</span></label>
+  <label class="layer"><input type="radio" name="thematic" value="river"><span class="swatch" style="background:#e32626"></span><span><b>Jarak dari sungai</b><small>0–50 m, 50–100 m, dan &gt;100 m</small></span><span class="weight">10%</span></label>
+  <div class="section-title">Layer pendukung <span>Konteks</span></div>
+  <label class="layer"><input type="checkbox" id="floodToggle"><span class="swatch" style="background:linear-gradient(#218b3d,#f5d51b,#d92b2b)"></span><span><b>Bahaya banjir</b><small>Informasi pendukung, bukan parameter overlay BGI</small></span></label>
+  <div class="section-title">Legenda <span id="legendTitle">Prioritas BGI</span></div>
+  <div class="legend" id="legendBox">
+   <i class="dot" style="background:#218b3d"></i>Prioritas rendah
+   <i class="dot" style="background:#f5d51b"></i>Prioritas sedang
+   <i class="dot" style="background:#f28c22"></i>Prioritas tinggi
+   <i class="dot" style="background:#dc3038"></i>Prioritas sangat tinggi
+  </div>
+ </div>
+ <div id="filterView" class="hidden">
+  <div class="section-title">Filter wilayah</div>
+  <select id="districtFilter" style="width:100%;padding:12px;border:1px solid #dce8ed;border-radius:12px;color:#173447;background:white">
+   <option value="">Semua kecamatan</option><option>Harjamukti</option><option>Kejaksan</option><option>Kesambi</option><option>Lemahwungkuk</option><option>Pekalipan</option>
+  </select>
+  <p class="sub">Pilih kecamatan untuk menyorot wilayah pada peta. Klik fitur peta untuk melihat atribut yang tersedia.</p>
+  <button id="resetFilter" class="iconbtn" style="width:100%">Reset filter</button>
+ </div>
+ <div id="statView" class="hidden">
+  <div class="section-title">Komposisi kelas prioritas</div>
+  <div id="classStats"></div>
+  <p class="sub">Statistik dihitung dari fitur dan nilai luas pada data spasial yang disertakan.</p>
+ </div>
+
+ <div id="methodView" class="hidden">
+  <div class="card"><h3>Tujuan dan pendekatan</h3><p>Analisis bertujuan mengidentifikasi prioritas lokasi pengembangan Blue-Green Infrastructure (BGI) di Kota Cirebon berdasarkan karakteristik penggunaan/tutupan lahan dan kondisi fisik wilayah. Metode yang digunakan adalah skoring, reklasifikasi, dan Weighted Overlay dalam Sistem Informasi Geografis (SIG).</p></div>
+  <div class="method-section">
+   <h3>Variabel dan bobot</h3>
+   <table class="method-table"><thead><tr><th>Parameter</th><th>Bobot</th><th>Peran dalam analisis</th></tr></thead><tbody>
+    <tr><td>Penggunaan lahan</td><td class="num">40%</td><td>Menilai potensi berdasarkan jenis tutupan/penggunaan lahan.</td></tr>
+    <tr><td>Kemiringan lereng</td><td class="num">25%</td><td>Menilai kondisi kemiringan permukaan lahan.</td></tr>
+    <tr><td>Elevasi</td><td class="num">25%</td><td>Menilai kondisi ketinggian lahan.</td></tr>
+    <tr><td>Jarak dari sungai</td><td class="num">10%</td><td>Menilai kedekatan lokasi terhadap jaringan sungai.</td></tr>
+    <tr><td><b>Total</b></td><td class="num"><b>100%</b></td><td></td></tr>
+   </tbody></table>
+  </div>
+  <div class="method-section">
+   <h3>Tabel skoring penggunaan lahan <span class="pill">Bobot 40%</span></h3>
+   <table class="method-table"><thead><tr><th>Kriteria</th><th>Skor</th><th>Interpretasi</th></tr></thead><tbody>
+    <tr><td>Lahan kosong</td><td class="num">5</td><td>Potensi ruang terbuka untuk pengembangan BGI.</td></tr>
+    <tr><td>Empang</td><td class="num">5</td><td>Elemen perairan yang dapat mendukung fungsi biru.</td></tr>
+    <tr><td>Sawah irigasi</td><td class="num">5</td><td>Area terbuka dengan fungsi lahan basah.</td></tr>
+    <tr><td>Sawah tadah hujan</td><td class="num">5</td><td>Area terbuka yang berpotensi mendukung pengelolaan air.</td></tr>
+    <tr><td>Perkebunan/kebun</td><td class="num">4</td><td>Memiliki tutupan vegetasi.</td></tr>
+    <tr><td>Semak belukar</td><td class="num">4</td><td>Memiliki tutupan vegetasi alami.</td></tr>
+    <tr><td>Tegalan</td><td class="num">3</td><td>Area budidaya dengan tutupan vegetasi yang dapat berubah.</td></tr>
+    <tr><td>Permukiman</td><td class="num">1</td><td>Ruang terbangun dengan keterbatasan ruang terbuka.</td></tr>
+    <tr><td>Sungai</td><td class="num">—</td><td>Tidak diberi skor sebagai area pengembangan langsung.</td></tr>
+   </tbody></table>
+  </div>
+  <div class="method-section">
+   <h3>Tabel skoring kemiringan lereng <span class="pill">Bobot 25%</span></h3>
+   <table class="method-table"><thead><tr><th>Kriteria pada data</th><th>Skor</th><th>Interpretasi</th></tr></thead><tbody>
+    <tr><td>0–8% (datar)</td><td class="num">5</td><td>Paling sesuai dari aspek kemiringan.</td></tr>
+    <tr><td>8–15% (landai)</td><td class="num">3</td><td>Kesesuaian menengah.</td></tr>
+    <tr><td>&gt;15% (curam)</td><td class="num">1</td><td>Kesesuaian rendah dari aspek kemiringan.</td></tr>
+   </tbody></table>
+  </div>
+  <div class="method-section">
+   <h3>Tabel skoring elevasi <span class="pill">Bobot 25%</span></h3>
+   <table class="method-table"><thead><tr><th>Kriteria pada data</th><th>Skor</th><th>Interpretasi</th></tr></thead><tbody>
+    <tr><td>0–25 m (rendah)</td><td class="num">5</td><td>Prioritas lebih tinggi berdasarkan kriteria elevasi.</td></tr>
+    <tr><td>25–100 m (sedang)</td><td class="num">3</td><td>Prioritas menengah berdasarkan kriteria elevasi.</td></tr>
+    <tr><td>&gt;100 m (tinggi)</td><td class="num">1</td><td>Prioritas lebih rendah berdasarkan kriteria elevasi.</td></tr>
+   </tbody></table>
+  </div>
+  <div class="method-section">
+   <h3>Tabel skoring jarak dari sungai <span class="pill">Bobot 10%</span></h3>
+   <table class="method-table"><thead><tr><th>Kriteria buffer pada data</th><th>Skor</th><th>Interpretasi</th></tr></thead><tbody>
+    <tr><td>0–50 m</td><td class="num">5</td><td>Paling dekat dengan sungai.</td></tr>
+    <tr><td>50–100 m</td><td class="num">3</td><td>Kedekatan menengah.</td></tr>
+    <tr><td>&gt;100 m</td><td class="num">1</td><td>Lebih jauh dari sungai.</td></tr>
+   </tbody></table>
+  </div>
+  <div class="method-section">
+   <h3>Rumus Weighted Overlay</h3>
+   <div class="formula">Skor akhir = (0,40 × skor penggunaan lahan) + (0,25 × skor kemiringan lereng) + (0,25 × skor elevasi) + (0,10 × skor jarak dari sungai)</div>
+   <p>Setiap parameter terlebih dahulu direklasifikasi menjadi skor 1, 3, atau 5 sesuai kriterianya. Skor kemudian dikalikan dengan bobot masing-masing dan dijumlahkan untuk memperoleh nilai kesesuaian akhir.</p>
+  </div>
+  <div class="method-section">
+   <h3>Klasifikasi hasil</h3>
+   <p>Hasil akhir dikelompokkan menjadi empat kelas prioritas pengembangan BGI: <b>Rendah, Sedang, Tinggi, dan Sangat Tinggi</b>. Peta hasil akhir pada WebGIS menampilkan kelas tersebut berdasarkan atribut hasil analisis yang diekspor dari SIG.</p>
+   <div class="legend"><i class="dot" style="background:#218b3d"></i>Prioritas rendah<i class="dot" style="background:#f5d51b"></i>Prioritas sedang<i class="dot" style="background:#f28c22"></i>Prioritas tinggi<i class="dot" style="background:#dc3038"></i>Prioritas sangat tinggi</div>
+  </div>
+  <div class="note"><b>Catatan penting:</b> Peta bahaya banjir merupakan layer pendukung untuk memberikan konteks kebencanaan. Layer tersebut tidak dimasukkan sebagai parameter dalam perhitungan Weighted Overlay BGI.</div>
+  <div class="note"><b>Catatan batas data:</b> Kelas jarak sungai pada data peta yang diunggah adalah 0–50 m, 50–100 m, dan &gt;100 m. Skor di atas mengikuti tiga kelas tersebut. Kelas batas hasil akhir empat prioritas tidak ditampilkan sebagai interval angka karena atribut data yang tersedia hanya memuat nama kelas dan luas.</div>
+ </div>
+ <div class="card" style="margin-top:16px"><h3>Skor Prioritas Agregat per Kecamatan</h3>
+<p>Nilai agregat berdasarkan perhitungan kelas raster hasil analisis prioritas.</p>
+<table style="width:100%;border-collapse:collapse;font-size:12px">
+<thead><tr><th>Kecamatan</th><th>Kelas dominan</th><th>Skor agregat</th></tr></thead>
+<tbody>
+<tr><td>Kejaksan</td><td>Tinggi</td><td>3,1</td></tr>
+<tr><td>Pekalipan</td><td>Tinggi</td><td>3,1</td></tr>
+<tr><td>Lemahwungkuk</td><td>Tinggi</td><td>3,2</td></tr>
+<tr><td>Kesambi</td><td>Sedang</td><td>2,4</td></tr>
+<tr><td>Harjamukti</td><td>Sedang</td><td>2,2</td></tr>
+</tbody></table></div><div id="aboutView" class="hidden">
+  <div class="card"><h3>Tentang WebGIS</h3><p>WebGIS Prioritas Pengembangan Blue-Green Infrastructure (BGI) Kota Cirebon merupakan media penyajian informasi spasial untuk mengeksplorasi persebaran prioritas lokasi pengembangan BGI berdasarkan empat parameter: penggunaan lahan, kemiringan lereng, elevasi, dan jarak dari sungai.</p></div>
+  <div class="card"><h3>Wilayah studi</h3><p>Kota Cirebon, Provinsi Jawa Barat, yang terdiri atas Kecamatan Harjamukti, Kejaksan, Kesambi, Lemahwungkuk, dan Pekalipan.</p></div>
+  <div class="card"><h3>Sumber data</h3><ul><li>Penggunaan/tutupan lahan: Esri Land Cover.</li><li>Elevasi: Digital Elevation Model (DEM).</li><li>Kemiringan lereng: hasil pengolahan DEM.</li><li>Jarak dari sungai: hasil analisis buffer jaringan sungai.</li><li>Bahaya banjir: hasil overlay beberapa parameter, sebagai layer pendukung.</li></ul></div>
+  <div class="card"><h3>Cara menggunakan</h3><ul><li>Pilih layer pada tab Peta untuk mengganti tampilan parameter.</li><li>Aktifkan layer bahaya banjir bila ingin melihat konteks kebencanaan.</li><li>Gunakan filter untuk menyorot kecamatan.</li><li>Klik poligon peta untuk melihat kecamatan, kelas prioritas, dan luas yang tersedia pada atribut.</li><li>Buka Ringkasan untuk melihat luas setiap kelas prioritas.</li></ul></div>
+  <div class="note">Hasil peta merupakan keluaran analisis kesesuaian/prioritas spasial, bukan penetapan lokasi proyek atau rekomendasi desain teknis pada tingkat tapak.</div>
+ </div>
+
+ <div style="border-top:1px solid #edf2f3;margin-top:18px;padding-top:12px;font-size:9px;color:#8ba0a9">SUMBER DATA · Analisis BGI Kota Cirebon · Data hasil pengolahan SIG</div>
+</aside>
+<aside class="panel right">
+ <div class="eyebrow">Detail wilayah</div><h1 style="font-size:20px">Informasi fitur terpilih</h1>
+ <p class="sub">Klik salah satu area pada peta untuk melihat informasi atribut.</p>
+ <div id="detailContent"><div class="card"><h3>Belum ada area dipilih</h3><p>Pilih poligon pada peta untuk menampilkan kecamatan, kelas prioritas, dan luas sesuai atribut data.</p></div></div>
+ <div class="card" style="background:#092d43;color:white;border:0"><h3 style="color:white">Model prioritas</h3><p style="color:#d5e5eb">Skor berasal dari Weighted Overlay empat parameter. Bobot mengikuti model analisis: penggunaan lahan 40%, kemiringan lereng 25%, elevasi 25%, dan jarak dari sungai 10%.</p></div>
+</aside>
+<div class="map-caption">PETA INTERAKTIF · KOTA CIREBON · Klik area untuk detail</div>
+
+        <div id="map">
+        </div>
+        <script src="js/qgis2web_expressions.js"></script>
+        <script src="js/leaflet.js"></script>
+        <script src="js/L.Control.Layers.Tree.min.js"></script>
+        <script src="js/leaflet.rotatedMarker.js"></script>
+        <script src="js/leaflet.pattern.js"></script>
+        <script src="js/leaflet-hash.js"></script>
+        <script src="js/Autolinker.min.js"></script>
+        <script src="js/rbush.min.js"></script>
+        <script src="js/labelgun.min.js"></script>
+        <script src="js/labels.js"></script>
+        <script src="js/leaflet.photon.js"></script>
+        <script src="js/leaflet-measure.js"></script>
+        <script src="data/PrioritasPengembanganBlueGreenInfrastructureKotaCirebon_1.js"></script>
+        <script src="data/BahayaBanjirCirebonNew_2.js"></script>
+        <script src="data/JarakSungaiCirebonNew_3.js"></script>
+        <script src="data/KetinggianLahanCirebonNew_4.js"></script>
+        <script src="data/KemiringanLerengCirebonNew_5.js"></script>
+        <script src="data/TutupanLahanCirebonNew_6.js"></script>
+        <script src="data/Administrasi_Kota_Cirebon_7.js"></script>
+        <script>
+        var map = L.map('map', {
+            zoomControl:false, maxZoom:28, minZoom:1
+        }).fitBounds([[-6.860497334326931,108.49864587082574],[-6.688280096332039,108.6174515159177]]);
+        var hash = new L.Hash(map);
+        map.attributionControl.setPrefix('<a href="https://github.com/qgis2web/qgis2web" target="_blank">qgis2web</a> &middot; <a href="https://leafletjs.com" title="A JS library for interactive maps">Leaflet</a> &middot; <a href="https://qgis.org">QGIS</a>');
+        var autolinker = new Autolinker({truncate: {length: 30, location: 'smart'}});
+        // remove popup's row if "visible-with-data"
+        function removeEmptyRowsFromPopupContent(content, feature) {
+         var tempDiv = document.createElement('div');
+         tempDiv.innerHTML = content;
+         var rows = tempDiv.querySelectorAll('tr');
+         for (var i = 0; i < rows.length; i++) {
+             var td = rows[i].querySelector('td.visible-with-data');
+             var key = td ? td.id : '';
+             if (td && td.classList.contains('visible-with-data') && feature.properties[key] == null) {
+                 rows[i].parentNode.removeChild(rows[i]);
+             }
+         }
+         return tempDiv.innerHTML;
+        }
+        // modify popup if contains media
+        function addClassToPopupIfMedia(content, popup) {
+            var tempDiv = document.createElement('div');
+            tempDiv.innerHTML = content;
+            var imgTd = tempDiv.querySelector('td img');
+            if (imgTd) {
+                var src = imgTd.getAttribute('src');
+                if (/\.(jpg|jpeg|png|gif|bmp|webp|avif)$/i.test(src)) {
+                    popup._contentNode.classList.add('media');
+                    var img = popup._contentNode.querySelector('td img');
+                    if (img) {
+                        // If already loaded (cache), update immediately
+                        if (img.complete && img.naturalHeight > 0) {
+                            popup.update();
+                        } else {
+                            img.addEventListener('load', function() {
+                                popup.update();
+                            });
+                            img.addEventListener('error', function() {
+                                popup.update();
+                            });
+                        }
+                    }
+                } else if (/\.(mp3|wav|ogg|aac)$/i.test(src)) {
+                    var audio = document.createElement('audio');
+                    audio.controls = true;
+                    audio.src = src;
+                    imgTd.parentNode.replaceChild(audio, imgTd);
+                    popup._contentNode.classList.add('media');
+                    setTimeout(function() {
+                        popup.setContent(tempDiv.innerHTML);
+                        popup.update();
+                    }, 10);
+                } else if (/\.(mp4|webm|ogg|mov)$/i.test(src)) {
+                    var video = document.createElement('video');
+                    video.controls = true;
+                    video.src = src;
+                    video.style.width = "400px";
+                    video.style.height = "300px";
+                    video.style.maxHeight = "60vh";
+                    video.style.maxWidth = "60vw";
+                    imgTd.parentNode.replaceChild(video, imgTd);
+                    popup._contentNode.classList.add('media');
+                    // Aggiorna il popup quando il video carica i metadati
+                    video.addEventListener('loadedmetadata', function() {
+                        popup.update();
+                    });
+                    setTimeout(function() {
+                        popup.setContent(tempDiv.innerHTML);
+                        popup.update();
+                    }, 10);
+                } else {
+                    popup._contentNode.classList.remove('media');
+                }
+            } else {
+                popup._contentNode.classList.remove('media');
+            }
+        }
+        var title = new L.Control({'position':'topright'});
+        title.onAdd = function (map) {
+            this._div = L.DomUtil.create('div', 'info');
+            this.update();
+            return this._div;
+        };
+        title.update = function () {
+            this._div.innerHTML = '<h2>Peta Prioritas Pengembangan Blue-Green Infrastructure di Kota Cirebon</h2>';
+        };
+        title.addTo(map);
+        var abstract = new L.Control({'position':'bottomleft'});
+        abstract.onAdd = function (map) {
+            this._div = L.DomUtil.create('div',
+            'leaflet-control abstract');
+            this._div.id = 'abstract'
+                this._div.setAttribute("onmouseenter", "abstract.show()");
+                this._div.setAttribute("onmouseleave", "abstract.hide()");
+                this.hide();
+                return this._div;
+            };
+            abstract.hide = function () {
+                this._div.classList.remove("abstractUncollapsed");
+                this._div.classList.add("abstract");
+                this._div.innerHTML = 'i'
+            }
+            abstract.show = function () {
+                this._div.classList.remove("abstract");
+                this._div.classList.add("abstractUncollapsed");
+                this._div.innerHTML = 'Blue-Green Infrastructure (BGI) merupakan pendekatan perencanaan yang mengintegrasikan elemen alami, seperti ruang hijau dan elemen biru berupa badan air, untuk membantu mengelola limpasan air hujan, meningkatkan resapan air, serta mendukung keberlanjutan lingkungan perkotaan.<br />WebGIS Prioritas Pengembangan Blue-Green Infrastructure (BGI) di Kota Cirebon dikembangkan untuk menyajikan informasi spasial mengenai prioritas lokasi pengembangan BGI berdasarkan analisis Weighted Overlay menggunakan perangkat lunak Sistem Informasi Geografis (SIG). Analisis dilakukan dengan menggunakan empat parameter, yaitu penggunaan lahan (40%), kemiringan lereng (25%), elevasi (25%), dan jarak dari sungai (10%). Setiap parameter diberikan skor berdasarkan karakteristiknya, dengan rentang skor 1–5, di mana skor yang lebih tinggi menunjukkan prioritas yang lebih besar sesuai dengan kriteria yang ditetapkan. Hasil analisis kemudian dikelompokkan menjadi empat kelas prioritas, yaitu prioritas rendah, sedang, tinggi, dan sangat tinggi. WebGIS ini diharapkan dapat membantu pengguna memahami persebaran spasial prioritas pengembangan BGI serta mendukung perencanaan pengelolaan limpasan air hujan di Kota Cirebon.';
+        };
+        abstract.addTo(map);
+        var zoomControl = L.control.zoom({
+            position: 'topleft'
+        }).addTo(map);
+        var measureControl = new L.Control.Measure({
+            position: 'topleft',
+            primaryLengthUnit: 'meters',
+            secondaryLengthUnit: 'kilometers',
+            primaryAreaUnit: 'sqmeters',
+            secondaryAreaUnit: 'hectares'
+        });
+        measureControl.addTo(map);
+        document.getElementsByClassName('leaflet-control-measure-toggle')[0].innerHTML = '';
+        document.getElementsByClassName('leaflet-control-measure-toggle')[0].className += ' fas fa-ruler';
+        var bounds_group = new L.featureGroup([]);
+        function setBounds() {
+        }
+        map.createPane('pane_GoogleSatellite_0');
+        map.getPane('pane_GoogleSatellite_0').style.zIndex = 400;
+        var layer_GoogleSatellite_0 = L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+            pane: 'pane_GoogleSatellite_0',
+            opacity: 1.0,
+            attribution: '<a href="https://www.google.at/permissions/geoguidelines/attr-guide.html">Map data ©2015 Google</a>',
+            minZoom: 1,
+            maxZoom: 28,
+            minNativeZoom: 0,
+            maxNativeZoom: 20
+        });
+        layer_GoogleSatellite_0;
+        map.addLayer(layer_GoogleSatellite_0);
+        function pop_PrioritasPengembanganBlueGreenInfrastructureKotaCirebon_1(feature, layer) {
+            var popupContent = '<table>\
+                    <tr>\
+                        <th scope="row">Kecamatan</th>\
+                        <td>' + (feature.properties['WADMKC'] !== null ? autolinker.link(String(feature.properties['WADMKC']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
+                    </tr>\
+                    <tr>\
+                        <th scope="row">Prioritas BGI</th>\
+                        <td>' + (feature.properties['Prioritas'] !== null ? autolinker.link(String(feature.properties['Prioritas']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
+                    </tr>\
+                    <tr>\
+                        <th scope="row">Luas Kelas Prioritas BGI per Kecamatan (ha)</th>\
+                        <td>' + (feature.properties['Luas'] !== null ? autolinker.link(String(feature.properties['Luas']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
+                    </tr>\
+                </table>';
+            var content = removeEmptyRowsFromPopupContent(popupContent, feature);
+			layer.on('popupopen', function(e) {
+				addClassToPopupIfMedia(content, e.popup);
+			});
+			layer.bindPopup(content, { maxHeight: 400 });
+        }
+
+        function style_PrioritasPengembanganBlueGreenInfrastructureKotaCirebon_1_0(feature) {
+            switch(String(feature.properties['Prioritas'])) {
+                case 'Rendah':
+                    return {
+                pane: 'pane_PrioritasPengembanganBlueGreenInfrastructureKotaCirebon_1',
+                opacity: 1,
+                color: 'rgba(35,35,35,0.0)',
+                dashArray: '',
+                lineCap: 'butt',
+                lineJoin: 'miter',
+                weight: 1.0, 
+                fill: true,
+                fillOpacity: 1,
+                fillColor: 'rgba(51,160,44,1.0)',
+                interactive: true,
+            }
+                    break;
+                case 'Sedang':
+                    return {
+                pane: 'pane_PrioritasPengembanganBlueGreenInfrastructureKotaCirebon_1',
+                opacity: 1,
+                color: 'rgba(35,35,35,0.0)',
+                dashArray: '',
+                lineCap: 'butt',
+                lineJoin: 'miter',
+                weight: 1.0, 
+                fill: true,
+                fillOpacity: 1,
+                fillColor: 'rgba(250,255,0,1.0)',
+                interactive: true,
+            }
+                    break;
+                case 'Tinggi':
+                    return {
+                pane: 'pane_PrioritasPengembanganBlueGreenInfrastructureKotaCirebon_1',
+                opacity: 1,
+                color: 'rgba(35,35,35,0.0)',
+                dashArray: '',
+                lineCap: 'butt',
+                lineJoin: 'miter',
+                weight: 1.0, 
+                fill: true,
+                fillOpacity: 1,
+                fillColor: 'rgba(255,127,0,1.0)',
+                interactive: true,
+            }
+                    break;
+                case 'Sangat Tinggi':
+                    return {
+                pane: 'pane_PrioritasPengembanganBlueGreenInfrastructureKotaCirebon_1',
+                opacity: 1,
+                color: 'rgba(35,35,35,0.0)',
+                dashArray: '',
+                lineCap: 'butt',
+                lineJoin: 'miter',
+                weight: 1.0, 
+                fill: true,
+                fillOpacity: 1,
+                fillColor: 'rgba(209,2,2,1.0)',
+                interactive: true,
+            }
+                    break;
+                default:
+                    return {
+                pane: 'pane_PrioritasPengembanganBlueGreenInfrastructureKotaCirebon_1',
+                opacity: 1,
+                color: 'rgba(35,35,35,1.0)',
+                dashArray: '',
+                lineCap: 'butt',
+                lineJoin: 'miter',
+                weight: 1.0, 
+                fill: true,
+                fillOpacity: 1,
+                fillColor: 'rgba(82,204,97,1.0)',
+                interactive: true,
+            }
+                    break;
+            }
+        }
+        map.createPane('pane_PrioritasPengembanganBlueGreenInfrastructureKotaCirebon_1');
+        map.getPane('pane_PrioritasPengembanganBlueGreenInfrastructureKotaCirebon_1').style.zIndex = 401;
+        map.getPane('pane_PrioritasPengembanganBlueGreenInfrastructureKotaCirebon_1').style['mix-blend-mode'] = 'normal';
+        var layer_PrioritasPengembanganBlueGreenInfrastructureKotaCirebon_1 = new L.geoJson(json_PrioritasPengembanganBlueGreenInfrastructureKotaCirebon_1, {
+            attribution: '',
+            interactive: true,
+            dataVar: 'json_PrioritasPengembanganBlueGreenInfrastructureKotaCirebon_1',
+            layerName: 'layer_PrioritasPengembanganBlueGreenInfrastructureKotaCirebon_1',
+            pane: 'pane_PrioritasPengembanganBlueGreenInfrastructureKotaCirebon_1',
+            onEachFeature: pop_PrioritasPengembanganBlueGreenInfrastructureKotaCirebon_1,
+            style: style_PrioritasPengembanganBlueGreenInfrastructureKotaCirebon_1_0,
+        });
+        bounds_group.addLayer(layer_PrioritasPengembanganBlueGreenInfrastructureKotaCirebon_1);
+        map.addLayer(layer_PrioritasPengembanganBlueGreenInfrastructureKotaCirebon_1);
+        function pop_BahayaBanjirCirebonNew_2(feature, layer) {
+            var popupContent = '<table>\
+                    <tr>\
+                        <th scope="row">Kecamatan</th>\
+                        <td>' + (feature.properties['WADMKC'] !== null ? autolinker.link(String(feature.properties['WADMKC']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
+                    </tr>\
+                    <tr>\
+                        <th scope="row">Tingkat Bahaya Banjir</th>\
+                        <td>' + (feature.properties['Keterangan'] !== null ? autolinker.link(String(feature.properties['Keterangan']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
+                    </tr>\
+                    <tr>\
+                        <th scope="row">Luas Area Bahaya Banjir (ha)</th>\
+                        <td>' + (feature.properties['Luas'] !== null ? autolinker.link(String(feature.properties['Luas']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
+                    </tr>\
+                </table>';
+            var content = removeEmptyRowsFromPopupContent(popupContent, feature);
+			layer.on('popupopen', function(e) {
+				addClassToPopupIfMedia(content, e.popup);
+			});
+			layer.bindPopup(content, { maxHeight: 400 });
+        }
+
+        function style_BahayaBanjirCirebonNew_2_0(feature) {
+            switch(String(feature.properties['Keterangan'])) {
+                case 'Rendah':
+                    return {
+                pane: 'pane_BahayaBanjirCirebonNew_2',
+                opacity: 1,
+                color: 'rgba(35,35,35,0.011764705882352941)',
+                dashArray: '',
+                lineCap: 'butt',
+                lineJoin: 'miter',
+                weight: 1.0, 
+                fill: true,
+                fillOpacity: 1,
+                fillColor: 'rgba(51,160,44,1.0)',
+                interactive: true,
+            }
+                    break;
+                case 'Sedang':
+                    return {
+                pane: 'pane_BahayaBanjirCirebonNew_2',
+                opacity: 1,
+                color: 'rgba(35,35,35,0.0196078431372549)',
+                dashArray: '',
+                lineCap: 'butt',
+                lineJoin: 'miter',
+                weight: 1.0, 
+                fill: true,
+                fillOpacity: 1,
+                fillColor: 'rgba(250,255,0,1.0)',
+                interactive: true,
+            }
+                    break;
+                case 'Tinggi':
+                    return {
+                pane: 'pane_BahayaBanjirCirebonNew_2',
+                opacity: 1,
+                color: 'rgba(35,35,35,0.0)',
+                dashArray: '',
+                lineCap: 'butt',
+                lineJoin: 'miter',
+                weight: 1.0, 
+                fill: true,
+                fillOpacity: 1,
+                fillColor: 'rgba(209,2,2,1.0)',
+                interactive: true,
+            }
+                    break;
+                default:
+                    return {
+                pane: 'pane_BahayaBanjirCirebonNew_2',
+                opacity: 1,
+                color: 'rgba(35,35,35,1.0)',
+                dashArray: '',
+                lineCap: 'butt',
+                lineJoin: 'miter',
+                weight: 1.0, 
+                fill: true,
+                fillOpacity: 1,
+                fillColor: 'rgba(206,90,164,1.0)',
+                interactive: true,
+            }
+                    break;
+            }
+        }
+        map.createPane('pane_BahayaBanjirCirebonNew_2');
+        map.getPane('pane_BahayaBanjirCirebonNew_2').style.zIndex = 402;
+        map.getPane('pane_BahayaBanjirCirebonNew_2').style['mix-blend-mode'] = 'normal';
+        var layer_BahayaBanjirCirebonNew_2 = new L.geoJson(json_BahayaBanjirCirebonNew_2, {
+            attribution: '',
+            interactive: true,
+            dataVar: 'json_BahayaBanjirCirebonNew_2',
+            layerName: 'layer_BahayaBanjirCirebonNew_2',
+            pane: 'pane_BahayaBanjirCirebonNew_2',
+            onEachFeature: pop_BahayaBanjirCirebonNew_2,
+            style: style_BahayaBanjirCirebonNew_2_0,
+        });
+        bounds_group.addLayer(layer_BahayaBanjirCirebonNew_2);
+        // BahayaBanjirCirebonNew_2 dikendalikan melalui panel layer.
+        function pop_JarakSungaiCirebonNew_3(feature, layer) {
+            var popupContent = '<table>\
+                    <tr>\
+                        <th scope="row">Kecamatan</th>\
+                        <td>' + (feature.properties['WADMKC'] !== null ? autolinker.link(String(feature.properties['WADMKC']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
+                    </tr>\
+                    <tr>\
+                        <th scope="row">Jarak dari Sungai (m)</th>\
+                        <td>' + (feature.properties['keterangan'] !== null ? autolinker.link(String(feature.properties['keterangan']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
+                    </tr>\
+                </table>';
+            var content = removeEmptyRowsFromPopupContent(popupContent, feature);
+			layer.on('popupopen', function(e) {
+				addClassToPopupIfMedia(content, e.popup);
+			});
+			layer.bindPopup(content, { maxHeight: 400 });
+        }
+
+        function style_JarakSungaiCirebonNew_3_0(feature) {
+            switch(String(feature.properties['keterangan'])) {
+                case '0-50 m':
+                    return {
+                pane: 'pane_JarakSungaiCirebonNew_3',
+                opacity: 1,
+                color: 'rgba(35,35,35,1.0)',
+                dashArray: '',
+                lineCap: 'butt',
+                lineJoin: 'miter',
+                weight: 1.0, 
+                fill: true,
+                fillOpacity: 1,
+                fillColor: 'rgba(209,2,2,1.0)',
+                interactive: true,
+            }
+                    break;
+                case '50-100 m':
+                    return {
+                pane: 'pane_JarakSungaiCirebonNew_3',
+                opacity: 1,
+                color: 'rgba(35,35,35,1.0)',
+                dashArray: '',
+                lineCap: 'butt',
+                lineJoin: 'miter',
+                weight: 1.0, 
+                fill: true,
+                fillOpacity: 1,
+                fillColor: 'rgba(250,255,0,1.0)',
+                interactive: true,
+            }
+                    break;
+                case '>100 m':
+                    return {
+                pane: 'pane_JarakSungaiCirebonNew_3',
+                opacity: 1,
+                color: 'rgba(35,35,35,1.0)',
+                dashArray: '',
+                lineCap: 'butt',
+                lineJoin: 'miter',
+                weight: 1.0, 
+                fill: true,
+                fillOpacity: 1,
+                fillColor: 'rgba(51,160,44,1.0)',
+                interactive: true,
+            }
+                    break;
+                default:
+                    return {
+                pane: 'pane_JarakSungaiCirebonNew_3',
+                opacity: 1,
+                color: 'rgba(35,35,35,1.0)',
+                dashArray: '',
+                lineCap: 'butt',
+                lineJoin: 'miter',
+                weight: 1.0, 
+                fill: true,
+                fillOpacity: 1,
+                fillColor: 'rgba(106,209,83,1.0)',
+                interactive: true,
+            }
+                    break;
+            }
+        }
+        map.createPane('pane_JarakSungaiCirebonNew_3');
+        map.getPane('pane_JarakSungaiCirebonNew_3').style.zIndex = 403;
+        map.getPane('pane_JarakSungaiCirebonNew_3').style['mix-blend-mode'] = 'normal';
+        var layer_JarakSungaiCirebonNew_3 = new L.geoJson(json_JarakSungaiCirebonNew_3, {
+            attribution: '',
+            interactive: true,
+            dataVar: 'json_JarakSungaiCirebonNew_3',
+            layerName: 'layer_JarakSungaiCirebonNew_3',
+            pane: 'pane_JarakSungaiCirebonNew_3',
+            onEachFeature: pop_JarakSungaiCirebonNew_3,
+            style: style_JarakSungaiCirebonNew_3_0,
+        });
+        bounds_group.addLayer(layer_JarakSungaiCirebonNew_3);
+        // JarakSungaiCirebonNew_3 dikendalikan melalui panel layer.
+        function pop_KetinggianLahanCirebonNew_4(feature, layer) {
+            var popupContent = '<table>\
+                    <tr>\
+                        <th scope="row">Kecamatan</th>\
+                        <td class="visible-with-data" id="WADMKC">' + (feature.properties['WADMKC'] !== null ? autolinker.link(String(feature.properties['WADMKC']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
+                    </tr>\
+                    <tr>\
+                        <th scope="row">Ketinggian Wilayah (mdpl)</th>\
+                        <td>' + (feature.properties['ket'] !== null ? autolinker.link(String(feature.properties['ket']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
+                    </tr>\
+                </table>';
+            var content = removeEmptyRowsFromPopupContent(popupContent, feature);
+			layer.on('popupopen', function(e) {
+				addClassToPopupIfMedia(content, e.popup);
+			});
+			layer.bindPopup(content, { maxHeight: 400 });
+        }
+
+        function style_KetinggianLahanCirebonNew_4_0(feature) {
+            switch(String(feature.properties['ket'])) {
+                case '0-25':
+                    return {
+                pane: 'pane_KetinggianLahanCirebonNew_4',
+                opacity: 1,
+                color: 'rgba(35,35,35,0.00392156862745098)',
+                dashArray: '',
+                lineCap: 'butt',
+                lineJoin: 'miter',
+                weight: 1.0, 
+                fill: true,
+                fillOpacity: 1,
+                fillColor: 'rgba(51,160,44,1.0)',
+                interactive: true,
+            }
+                    break;
+                case '25-100':
+                    return {
+                pane: 'pane_KetinggianLahanCirebonNew_4',
+                opacity: 1,
+                color: 'rgba(35,35,35,0.00784313725490196)',
+                dashArray: '',
+                lineCap: 'butt',
+                lineJoin: 'miter',
+                weight: 1.0, 
+                fill: true,
+                fillOpacity: 1,
+                fillColor: 'rgba(250,255,0,1.0)',
+                interactive: true,
+            }
+                    break;
+                case '>100':
+                    return {
+                pane: 'pane_KetinggianLahanCirebonNew_4',
+                opacity: 1,
+                color: 'rgba(35,35,35,0.011764705882352941)',
+                dashArray: '',
+                lineCap: 'butt',
+                lineJoin: 'miter',
+                weight: 1.0, 
+                fill: true,
+                fillOpacity: 1,
+                fillColor: 'rgba(209,2,2,1.0)',
+                interactive: true,
+            }
+                    break;
+                default:
+                    return {
+                pane: 'pane_KetinggianLahanCirebonNew_4',
+                opacity: 1,
+                color: 'rgba(35,35,35,1.0)',
+                dashArray: '',
+                lineCap: 'butt',
+                lineJoin: 'miter',
+                weight: 1.0, 
+                fill: true,
+                fillOpacity: 1,
+                fillColor: 'rgba(223,181,118,1.0)',
+                interactive: true,
+            }
+                    break;
+            }
+        }
+        map.createPane('pane_KetinggianLahanCirebonNew_4');
+        map.getPane('pane_KetinggianLahanCirebonNew_4').style.zIndex = 404;
+        map.getPane('pane_KetinggianLahanCirebonNew_4').style['mix-blend-mode'] = 'normal';
+        var layer_KetinggianLahanCirebonNew_4 = new L.geoJson(json_KetinggianLahanCirebonNew_4, {
+            attribution: '',
+            interactive: true,
+            dataVar: 'json_KetinggianLahanCirebonNew_4',
+            layerName: 'layer_KetinggianLahanCirebonNew_4',
+            pane: 'pane_KetinggianLahanCirebonNew_4',
+            onEachFeature: pop_KetinggianLahanCirebonNew_4,
+            style: style_KetinggianLahanCirebonNew_4_0,
+        });
+        bounds_group.addLayer(layer_KetinggianLahanCirebonNew_4);
+        // KetinggianLahanCirebonNew_4 dikendalikan melalui panel layer.
+        function pop_KemiringanLerengCirebonNew_5(feature, layer) {
+            var popupContent = '<table>\
+                    <tr>\
+                        <th scope="row">Kecamatan</th>\
+                        <td>' + (feature.properties['WADMKC'] !== null ? autolinker.link(String(feature.properties['WADMKC']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
+                    </tr>\
+                    <tr>\
+                        <th scope="row">Kemiringan Lereng (%)</th>\
+                        <td>' + (feature.properties['slope'] !== null ? autolinker.link(String(feature.properties['slope']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
+                    </tr>\
+                    <tr>\
+                        <th scope="row">Klasifikasi Kemiringan Lereng</th>\
+                        <td>' + (feature.properties['klasifikas'] !== null ? autolinker.link(String(feature.properties['klasifikas']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
+                    </tr>\
+                </table>';
+            var content = removeEmptyRowsFromPopupContent(popupContent, feature);
+			layer.on('popupopen', function(e) {
+				addClassToPopupIfMedia(content, e.popup);
+			});
+			layer.bindPopup(content, { maxHeight: 400 });
+        }
+
+        function style_KemiringanLerengCirebonNew_5_0(feature) {
+            switch(String(feature.properties['slope'])) {
+                case '0-8%':
+                    return {
+                pane: 'pane_KemiringanLerengCirebonNew_5',
+                opacity: 1,
+                color: 'rgba(35,35,35,0.0)',
+                dashArray: '',
+                lineCap: 'butt',
+                lineJoin: 'miter',
+                weight: 1.0, 
+                fill: true,
+                fillOpacity: 1,
+                fillColor: 'rgba(51,160,44,1.0)',
+                interactive: true,
+            }
+                    break;
+                case '8-15%':
+                    return {
+                pane: 'pane_KemiringanLerengCirebonNew_5',
+                opacity: 1,
+                color: 'rgba(35,35,35,0.0196078431372549)',
+                dashArray: '',
+                lineCap: 'butt',
+                lineJoin: 'miter',
+                weight: 1.0, 
+                fill: true,
+                fillOpacity: 1,
+                fillColor: 'rgba(250,255,0,1.0)',
+                interactive: true,
+            }
+                    break;
+                case '>15%':
+                    return {
+                pane: 'pane_KemiringanLerengCirebonNew_5',
+                opacity: 1,
+                color: 'rgba(35,35,35,0.0196078431372549)',
+                dashArray: '',
+                lineCap: 'butt',
+                lineJoin: 'miter',
+                weight: 1.0, 
+                fill: true,
+                fillOpacity: 1,
+                fillColor: 'rgba(209,2,2,1.0)',
+                interactive: true,
+            }
+                    break;
+                default:
+                    return {
+                pane: 'pane_KemiringanLerengCirebonNew_5',
+                opacity: 1,
+                color: 'rgba(35,35,35,1.0)',
+                dashArray: '',
+                lineCap: 'butt',
+                lineJoin: 'miter',
+                weight: 1.0, 
+                fill: true,
+                fillOpacity: 1,
+                fillColor: 'rgba(78,170,209,1.0)',
+                interactive: true,
+            }
+                    break;
+            }
+        }
+        map.createPane('pane_KemiringanLerengCirebonNew_5');
+        map.getPane('pane_KemiringanLerengCirebonNew_5').style.zIndex = 405;
+        map.getPane('pane_KemiringanLerengCirebonNew_5').style['mix-blend-mode'] = 'normal';
+        var layer_KemiringanLerengCirebonNew_5 = new L.geoJson(json_KemiringanLerengCirebonNew_5, {
+            attribution: '',
+            interactive: true,
+            dataVar: 'json_KemiringanLerengCirebonNew_5',
+            layerName: 'layer_KemiringanLerengCirebonNew_5',
+            pane: 'pane_KemiringanLerengCirebonNew_5',
+            onEachFeature: pop_KemiringanLerengCirebonNew_5,
+            style: style_KemiringanLerengCirebonNew_5_0,
+        });
+        bounds_group.addLayer(layer_KemiringanLerengCirebonNew_5);
+        // KemiringanLerengCirebonNew_5 dikendalikan melalui panel layer.
+        function pop_TutupanLahanCirebonNew_6(feature, layer) {
+            var popupContent = '<table>\
+                    <tr>\
+                        <th scope="row">Kecamatan</th>\
+                        <td>' + (feature.properties['WADMKC'] !== null ? autolinker.link(String(feature.properties['WADMKC']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
+                    </tr>\
+                    <tr>\
+                        <th scope="row">Jenis Tutupan Lahan</th>\
+                        <td>' + (feature.properties['Landuse_fi'] !== null ? autolinker.link(String(feature.properties['Landuse_fi']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
+                    </tr>\
+                    <tr>\
+                        <th scope="row">Luas Tutupan Lahan (ha)</th>\
+                        <td>' + (feature.properties['Luas'] !== null ? autolinker.link(String(feature.properties['Luas']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
+                    </tr>\
+                </table>';
+            var content = removeEmptyRowsFromPopupContent(popupContent, feature);
+			layer.on('popupopen', function(e) {
+				addClassToPopupIfMedia(content, e.popup);
+			});
+			layer.bindPopup(content, { maxHeight: 400 });
+        }
+
+        function style_TutupanLahanCirebonNew_6_0(feature) {
+            switch(String(feature.properties['Landuse_fi'])) {
+                case 'Empang':
+                    return {
+                pane: 'pane_TutupanLahanCirebonNew_6',
+                opacity: 1,
+                color: 'rgba(35,35,35,0.011764705882352941)',
+                dashArray: '',
+                lineCap: 'butt',
+                lineJoin: 'miter',
+                weight: 1.0, 
+                fill: true,
+                fillOpacity: 1,
+                fillColor: 'rgba(43,131,186,1.0)',
+                interactive: true,
+            }
+                    break;
+                case 'Lahan Kosong':
+                    return {
+                pane: 'pane_TutupanLahanCirebonNew_6',
+                opacity: 1,
+                color: 'rgba(35,35,35,0.01568627450980392)',
+                dashArray: '',
+                lineCap: 'butt',
+                lineJoin: 'miter',
+                weight: 1.0, 
+                fill: true,
+                fillOpacity: 1,
+                fillColor: 'rgba(241,220,167,1.0)',
+                interactive: true,
+            }
+                    break;
+                case 'Perkebunan/kebun':
+                    return {
+                pane: 'pane_TutupanLahanCirebonNew_6',
+                opacity: 1,
+                color: 'rgba(35,35,35,0.0)',
+                dashArray: '',
+                lineCap: 'butt',
+                lineJoin: 'miter',
+                weight: 1.0, 
+                fill: true,
+                fillOpacity: 1,
+                fillColor: 'rgba(35,132,67,1.0)',
+                interactive: true,
+            }
+                    break;
+                case 'Permukiman':
+                    return {
+                pane: 'pane_TutupanLahanCirebonNew_6',
+                opacity: 1,
+                color: 'rgba(35,35,35,0.0)',
+                dashArray: '',
+                lineCap: 'butt',
+                lineJoin: 'miter',
+                weight: 1.0, 
+                fill: true,
+                fillOpacity: 1,
+                fillColor: 'rgba(227,74,74,1.0)',
+                interactive: true,
+            }
+                    break;
+                case 'Sawah Irigasi':
+                    return {
+                pane: 'pane_TutupanLahanCirebonNew_6',
+                opacity: 1,
+                color: 'rgba(35,35,35,0.0196078431372549)',
+                dashArray: '',
+                lineCap: 'butt',
+                lineJoin: 'miter',
+                weight: 1.0, 
+                fill: true,
+                fillOpacity: 1,
+                fillColor: 'rgba(166,217,106,1.0)',
+                interactive: true,
+            }
+                    break;
+                case 'Sawah Tadah Hujan':
+                    return {
+                pane: 'pane_TutupanLahanCirebonNew_6',
+                opacity: 1,
+                color: 'rgba(35,35,35,0.0)',
+                dashArray: '',
+                lineCap: 'butt',
+                lineJoin: 'miter',
+                weight: 1.0, 
+                fill: true,
+                fillOpacity: 1,
+                fillColor: 'rgba(254,224,139,1.0)',
+                interactive: true,
+            }
+                    break;
+                case 'Semak Belukar':
+                    return {
+                pane: 'pane_TutupanLahanCirebonNew_6',
+                opacity: 1,
+                color: 'rgba(35,35,35,0.00784313725490196)',
+                dashArray: '',
+                lineCap: 'butt',
+                lineJoin: 'miter',
+                weight: 1.0, 
+                fill: true,
+                fillOpacity: 1,
+                fillColor: 'rgba(102,189,99,1.0)',
+                interactive: true,
+            }
+                    break;
+                case 'Sungai':
+                    return {
+                pane: 'pane_TutupanLahanCirebonNew_6',
+                opacity: 1,
+                color: 'rgba(35,35,35,0.0196078431372549)',
+                dashArray: '',
+                lineCap: 'butt',
+                lineJoin: 'miter',
+                weight: 1.0, 
+                fill: true,
+                fillOpacity: 1,
+                fillColor: 'rgba(33,102,172,1.0)',
+                interactive: true,
+            }
+                    break;
+                case 'Tegalan':
+                    return {
+                pane: 'pane_TutupanLahanCirebonNew_6',
+                opacity: 1,
+                color: 'rgba(35,35,35,0.0)',
+                dashArray: '',
+                lineCap: 'butt',
+                lineJoin: 'miter',
+                weight: 1.0, 
+                fill: true,
+                fillOpacity: 1,
+                fillColor: 'rgba(184,134,75,1.0)',
+                interactive: true,
+            }
+                    break;
+                default:
+                    return {
+                pane: 'pane_TutupanLahanCirebonNew_6',
+                opacity: 1,
+                color: 'rgba(35,35,35,1.0)',
+                dashArray: '',
+                lineCap: 'butt',
+                lineJoin: 'miter',
+                weight: 1.0, 
+                fill: true,
+                fillOpacity: 1,
+                fillColor: 'rgba(38,219,131,1.0)',
+                interactive: true,
+            }
+                    break;
+            }
+        }
+        map.createPane('pane_TutupanLahanCirebonNew_6');
+        map.getPane('pane_TutupanLahanCirebonNew_6').style.zIndex = 406;
+        map.getPane('pane_TutupanLahanCirebonNew_6').style['mix-blend-mode'] = 'normal';
+        var layer_TutupanLahanCirebonNew_6 = new L.geoJson(json_TutupanLahanCirebonNew_6, {
+            attribution: '',
+            interactive: true,
+            dataVar: 'json_TutupanLahanCirebonNew_6',
+            layerName: 'layer_TutupanLahanCirebonNew_6',
+            pane: 'pane_TutupanLahanCirebonNew_6',
+            onEachFeature: pop_TutupanLahanCirebonNew_6,
+            style: style_TutupanLahanCirebonNew_6_0,
+        });
+        bounds_group.addLayer(layer_TutupanLahanCirebonNew_6);
+        // TutupanLahanCirebonNew_6 dikendalikan melalui panel layer.
+        function pop_Administrasi_Kota_Cirebon_7(feature, layer) {
+            var popupContent = '<table>\
+                    <tr>\
+                        <td colspan="2">' + (feature.properties['OBJECTID'] !== null ? autolinker.link(String(feature.properties['OBJECTID']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
+                    </tr>\
+                    <tr>\
+                        <td colspan="2">' + (feature.properties['WADMKC'] !== null ? autolinker.link(String(feature.properties['WADMKC']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
+                    </tr>\
+                    <tr>\
+                        <td colspan="2">' + (feature.properties['Shape_Leng'] !== null ? autolinker.link(String(feature.properties['Shape_Leng']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
+                    </tr>\
+                    <tr>\
+                        <td colspan="2">' + (feature.properties['Shape_Area'] !== null ? autolinker.link(String(feature.properties['Shape_Area']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
+                    </tr>\
+                    <tr>\
+                        <td colspan="2">' + (feature.properties['bahaya cirebon fix_skor'] !== null ? autolinker.link(String(feature.properties['bahaya cirebon fix_skor']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
+                    </tr>\
+                    <tr>\
+                        <td colspan="2">' + (feature.properties['bahaya cirebon fix_keterangan'] !== null ? autolinker.link(String(feature.properties['bahaya cirebon fix_keterangan']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
+                    </tr>\
+                    <tr>\
+                        <td colspan="2">' + (feature.properties['tuplah cirebon utm_Landuse_fi'] !== null ? autolinker.link(String(feature.properties['tuplah cirebon utm_Landuse_fi']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
+                    </tr>\
+                    <tr>\
+                        <td colspan="2">' + (feature.properties['tuplah cirebon utm_skor'] !== null ? autolinker.link(String(feature.properties['tuplah cirebon utm_skor']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
+                    </tr>\
+                </table>';
+            var content = removeEmptyRowsFromPopupContent(popupContent, feature);
+			layer.on('popupopen', function(e) {
+				addClassToPopupIfMedia(content, e.popup);
+			});
+			layer.bindPopup(content, { maxHeight: 400 });
+        }
+
+        function style_Administrasi_Kota_Cirebon_7_0() {
+            return {
+                pane: 'pane_Administrasi_Kota_Cirebon_7',
+                opacity: 1,
+                color: 'rgba(35,35,35,1.0)',
+                dashArray: '',
+                lineCap: 'butt',
+                lineJoin: 'miter',
+                weight: 1.0, 
+                fill: true,
+                fillOpacity: 1,
+                fillColor: 'rgba(114,155,111,0.00784313725490196)',
+                interactive: false,
+            }
+        }
+        map.createPane('pane_Administrasi_Kota_Cirebon_7');
+        map.getPane('pane_Administrasi_Kota_Cirebon_7').style.zIndex = 407;
+        map.getPane('pane_Administrasi_Kota_Cirebon_7').style['mix-blend-mode'] = 'normal';
+        var layer_Administrasi_Kota_Cirebon_7 = new L.geoJson(json_Administrasi_Kota_Cirebon_7, {
+            attribution: '',
+            interactive: false,
+            dataVar: 'json_Administrasi_Kota_Cirebon_7',
+            layerName: 'layer_Administrasi_Kota_Cirebon_7',
+            pane: 'pane_Administrasi_Kota_Cirebon_7',
+            onEachFeature: pop_Administrasi_Kota_Cirebon_7,
+            style: style_Administrasi_Kota_Cirebon_7_0,
+        });
+        bounds_group.addLayer(layer_Administrasi_Kota_Cirebon_7);
+        map.addLayer(layer_Administrasi_Kota_Cirebon_7);
+        const url = {"Nominatim OSM": "https://nominatim.openstreetmap.org/search?format=geojson&addressdetails=1&",
+        "France BAN": "https://api-adresse.data.gouv.fr/search/?"}
+        var photonControl = L.control.photon({
+            url: url["Nominatim OSM"],
+            feedbackLabel: '',
+            position: 'topleft',
+            includePosition: true,
+            initial: true,
+            // resultsHandler: myHandler,
+        }).addTo(map);
+        photonControl._container.childNodes[0].style.borderRadius="10px"
+        // Create a variable to store the geoJSON data
+        var x = null;
+        // Create a variable to store the marker
+        var marker = null;
+        // Add an event listener to the Photon control to create a marker from the returned geoJSON data
+        var z = null;
+        photonControl.on('selected', function(e) {
+            console.log(photonControl.search.resultsContainer);
+            if (x != null) {
+                map.removeLayer(obj3.marker);
+                map.removeLayer(x);
+            }
+            obj2.gcd = e.choice;
+            x = L.geoJSON(obj2.gcd).addTo(map);
+            var label = typeof obj2.gcd.properties.label === 'undefined' ? obj2.gcd.properties.display_name : obj2.gcd.properties.label;
+            obj3.marker = L.marker(x.getLayers()[0].getLatLng()).bindPopup(label).addTo(map);
+            map.setView(x.getLayers()[0].getLatLng(), 17);
+            z = typeof e.choice.properties.label === 'undefined'? e.choice.properties.display_name : e.choice.properties.label;
+            console.log(e);
+            e.target.input.value = z;
+        });
+        var search = document.getElementsByClassName("leaflet-photon leaflet-control")[0];
+        search.classList.add("leaflet-control-search")
+        search.style.display = "flex";
+        search.style.backgroundColor="rgba(255,255,255,0.5)" 
+
+        // Create the new button element
+        var button = document.createElement("div");
+        button.id = "gcd-button-control";
+        button.className = "gcd-gl-btn fa fa-search search-button";
+
+        // Insert the button at the beginning of the search control
+        search.insertBefore(button, search.firstChild);
+        last = search.lastChild;
+        last.style.display = "none";
+        button.addEventListener("click", function (e) {
+            if (last.style.display === "none") {
+                last.style.display = "block";
+            } else {
+                last.style.display = "none";
+            }
+        });
+        var overlaysTree = [
+            {label: '<img src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAAACXBIWXMAAA7EAAAOxAGVKw4bAAAARElEQVQ4je3MMREAIAwEQT6DkxeCkNhBS1wwA8YSChrq1Ln+FiQXgNMSRcToAI6qzgxgZiGZ8a+AAgp4geQSkZ2Z3X1cQVgPti+sI8MAAAAASUVORK5CYII=" /> Administrasi_Kota_Cirebon', layer: layer_Administrasi_Kota_Cirebon_7},
+            {label: 'Tutupan Lahan Cirebon New<br /><table><tr><td style="text-align: center;"><img src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAAACXBIWXMAAA7EAAAOxAGVKw4bAAAAMklEQVQ4je3MsRUAIBDC0OC7bZzSrdwOa1tq0udrn2skomwGiRgAVnwWKFDga7Dz2+YBLTUIh3xVOYYAAAAASUVORK5CYII=" /></td><td>Empang</td></tr><tr><td style="text-align: center;"><img src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAAACXBIWXMAAA7EAAAOxAGVKw4bAAAANklEQVQ4je3MsREAIAzDQMXH/luwE0uwgk1Nmzrq9XXPjlR0ssOSii4AoPY5wAADfC077dkOD4J6DI0hvgmCAAAAAElFTkSuQmCC" /></td><td>Lahan Kosong</td></tr><tr><td style="text-align: center;"><img src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAAACXBIWXMAAA7EAAAOxAGVKw4bAAAAHUlEQVQ4jWNUbnH+z0ABYKJE86gBowaMGjCYDAAAAigCCav9ApUAAAAASUVORK5CYII=" /></td><td>Perkebunan/kebun</td></tr><tr><td style="text-align: center;"><img src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAAACXBIWXMAAA7EAAAOxAGVKw4bAAAAHUlEQVQ4jWN87OX1n4ECwESJ5lEDRg0YNWAwGQAAPrUClr3/ZDAAAAAASUVORK5CYII=" /></td><td>Permukiman</td></tr><tr><td style="text-align: center;"><img src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAAACXBIWXMAAA7EAAAOxAGVKw4bAAAANUlEQVQ4je3MsREAIAzDQDnHsAzGSqwTU9O6jnq9zt1WiSS3WSqRAgAVnwMMMMDXcjue3eYBT0YMBDiI7NoAAAAASUVORK5CYII=" /></td><td>Sawah Irigasi</td></tr><tr><td style="text-align: center;"><img src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAAACXBIWXMAAA7EAAAOxAGVKw4bAAAAHUlEQVQ4jWP896D7PwMFgIkSzaMGjBowasBgMgAAFAcDiFsPMR8AAAAASUVORK5CYII=" /></td><td>Sawah Tadah Hujan</td></tr><tr><td style="text-align: center;"><img src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAAACXBIWXMAAA7EAAAOxAGVKw4bAAAAMUlEQVQ4je3MMQ4AIAzDQAf1p0h8kselK3NY692nc7cRWYZCEAPAytcBBhjgrfDHbWiWvQWnZK//3AAAAABJRU5ErkJggg==" /></td><td>Semak Belukar</td></tr><tr><td style="text-align: center;"><img src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAAACXBIWXMAAA7EAAAOxAGVKw4bAAAAMklEQVQ4je3MsRUAIBDC0OC7RdzN6VwSa1tq0udrn2skomwGiRgAVnwWKFDga7Dz2+YBVkQIUj3VQzIAAAAASUVORK5CYII=" /></td><td>Sungai</td></tr><tr><td style="text-align: center;"><img src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAAACXBIWXMAAA7EAAAOxAGVKw4bAAAAHUlEQVQ4jWPc0eb9n4ECwESJ5lEDRg0YNWAwGQAAh4UCqCc8L1MAAAAASUVORK5CYII=" /></td><td>Tegalan</td></tr><tr><td style="text-align: center;"><img src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAAACXBIWXMAAA7EAAAOxAGVKw4bAAAAQElEQVQ4jWNUDrb5z6gnwUAO+H/pBQMLo54EA1OUPnkGMDIwMJGlEwmMGjBqwKgBEMDCcOkFw39G8jT/v/SCAQALrQwaBXCjJwAAAABJRU5ErkJggg==" /></td><td></td></tr></table>', layer: layer_TutupanLahanCirebonNew_6},
+            {label: 'Kemiringan Lereng Cirebon New<br /><table><tr><td style="text-align: center;"><img src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAAACXBIWXMAAA7EAAAOxAGVKw4bAAAAHUlEQVQ4jWM0XqDzn4ECwESJ5lEDRg0YNWAwGQAAV3UCHu6uBp8AAAAASUVORK5CYII=" /></td><td>0-8%</td></tr><tr><td style="text-align: center;"><img src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAAACXBIWXMAAA7EAAAOxAGVKw4bAAAAMklEQVQ4je3MMQ4AIAzDQBP1/89lQUpZmcNa7761Dy0RZUNJkAIAH+sAAwzwVnY+23ABf6QJFFiCixgAAAAASUVORK5CYII=" /></td><td>8-15%</td></tr><tr><td style="text-align: center;"><img src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAAACXBIWXMAAA7EAAAOxAGVKw4bAAAAL0lEQVQ4je3MsREAIAzDQOHL/puxkklLnbRWrz9XemKWgRIwBVi+AQIE+CovZgMNzBoE9G1a0RsAAAAASUVORK5CYII=" /></td><td>>15%</td></tr><tr><td style="text-align: center;"><img src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAAACXBIWXMAAA7EAAAOxAGVKw4bAAAAPElEQVQ4jWPUcwv4z62kw0AO+HrvKgMLt5IOg6hTKFkGMDAwMDCRrXPUgFEDRg1AASxf710hW/PXe1cZAIqeCzwydkxpAAAAAElFTkSuQmCC" /></td><td></td></tr></table>', layer: layer_KemiringanLerengCirebonNew_5},
+            {label: 'Ketinggian Lahan Cirebon New<br /><table><tr><td style="text-align: center;"><img src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAAACXBIWXMAAA7EAAAOxAGVKw4bAAAAHUlEQVQ4jWM0XqDzn4ECwESJ5lEDRg0YNWAwGQAAV3UCHu6uBp8AAAAASUVORK5CYII=" /></td><td>0-25</td></tr><tr><td style="text-align: center;"><img src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAAACXBIWXMAAA7EAAAOxAGVKw4bAAAAMElEQVQ4je3MIRIAIBDDwJTh/+/FMMGiqy8+m3MxoUphJ9ACAKtfBxhggL+t/azwAIDGCRhZfCjyAAAAAElFTkSuQmCC" /></td><td>25-100</td></tr><tr><td style="text-align: center;"><img src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAAACXBIWXMAAA7EAAAOxAGVKw4bAAAAL0lEQVQ4je3MsREAIAgAscCx/2qOhK01tnz/iZPZYVajAlMA8uNdYIEFnqo/5sYFzKwE9hdabN0AAAAASUVORK5CYII=" /></td><td>>100</td></tr><tr><td style="text-align: center;"><img src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAAACXBIWXMAAA7EAAAOxAGVKw4bAAAAQklEQVQ4jWMM8bT4r68iykAOuHjnDQOLvoooQ4yHJlkGMO68wcBElk4kMGrAqAGjBkAAy8U7bxgYd94gS/PFO68ZAHqnDoMwgktvAAAAAElFTkSuQmCC" /></td><td></td></tr></table>', layer: layer_KetinggianLahanCirebonNew_4},
+            {label: 'Jarak Sungai Cirebon New<br /><table><tr><td style="text-align: center;"><img src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAAACXBIWXMAAA7EAAAOxAGVKw4bAAAAQklEQVQ4jWMMkJL6r/PjBwM54CoHBwOLzo8fDKEfPpBlAIOAAAMTeToRYNSAUQNGDYAAliscHAwMAgJkab7KwcEAAHH4CwLp6C9UAAAAAElFTkSuQmCC" /></td><td>0-50 m</td></tr><tr><td style="text-align: center;"><img src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAAACXBIWXMAAA7EAAAOxAGVKw4bAAAAQUlEQVQ4jWOMipH6b2b+nYEccPoUJwOLmfl3hqyc92QZMH0qAwMTWTqRwKgBowaMGgABLKdPcjJMZyRP86mTnAwAJvwNG1FyjEgAAAAASUVORK5CYII=" /></td><td>50-100 m</td></tr><tr><td style="text-align: center;"><img src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAAACXBIWXMAAA7EAAAOxAGVKw4bAAAAQklEQVQ4jWNUd1b9z6LAxEAO+PPwHwMLiwITA4ctK1kG/GD4w0Ce1Uhg1IBRA0YNgACWPw/+Mfxg+EOW5j8P/zEAAOvXDsDBZavqAAAAAElFTkSuQmCC" /></td><td>>100 m</td></tr><tr><td style="text-align: center;"><img src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAAACXBIWXMAAA7EAAAOxAGVKw4bAAAAQklEQVQ4jWM0DdD/L6TDw0AOeHf1CwOLkA4Pg3KoBFkGMDC8ZGAiUyccjBowasCoARDA8u7KVwYGhpdkaX539QsDABroDPKZM3dYAAAAAElFTkSuQmCC" /></td><td></td></tr></table>', layer: layer_JarakSungaiCirebonNew_3},
+            {label: 'Bahaya Banjir Cirebon New<br /><table><tr><td style="text-align: center;"><img src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAAACXBIWXMAAA7EAAAOxAGVKw4bAAAAMUlEQVQ4je3MsREAIAzDQJnLOHTsy6pOS23aqNfr3G1ElqEQxACw8nWAAQZ4K/xxGxpzQQUg3YVQcwAAAABJRU5ErkJggg==" /></td><td>Rendah</td></tr><tr><td style="text-align: center;"><img src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAAACXBIWXMAAA7EAAAOxAGVKw4bAAAAMklEQVQ4je3MMQ4AIAzDQBP1/89lQUpZmcNa7761Dy0RZUNJkAIAH+sAAwzwVnY+23ABf6QJFFiCixgAAAAASUVORK5CYII=" /></td><td>Sedang</td></tr><tr><td style="text-align: center;"><img src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAAACXBIWXMAAA7EAAAOxAGVKw4bAAAAHUlEQVQ4jWO8yMT0n4ECwESJ5lEDRg0YNWAwGQAAreIB9Mpkm3IAAAAASUVORK5CYII=" /></td><td>Tinggi</td></tr><tr><td style="text-align: center;"><img src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAAACXBIWXMAAA7EAAAOxAGVKw4bAAAAQElEQVQ4jWP0N3T5r82nyEAOuPbpAQOLNp8iQ4i0PVkGrGVgYGAiSycSGDVg1IBRAyCA5dqn+wxrydR89dMDBgAswAyZ+a7n3wAAAABJRU5ErkJggg==" /></td><td></td></tr></table>', layer: layer_BahayaBanjirCirebonNew_2},
+            {label: 'Prioritas Pengembangan Blue Green Infrastructure Kota Cirebon<br /><table><tr><td style="text-align: center;"><img src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAAACXBIWXMAAA7EAAAOxAGVKw4bAAAAHUlEQVQ4jWM0XqDzn4ECwESJ5lEDRg0YNWAwGQAAV3UCHu6uBp8AAAAASUVORK5CYII=" /></td><td>Rendah</td></tr><tr><td style="text-align: center;"><img src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAAACXBIWXMAAA7EAAAOxAGVKw4bAAAAHUlEQVQ4jWP89Z/hPwMFgIkSzaMGjBowasBgMgAATlADGHjQz/gAAAAASUVORK5CYII=" /></td><td>Sedang</td></tr><tr><td style="text-align: center;"><img src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAAACXBIWXMAAA7EAAAOxAGVKw4bAAAAHUlEQVQ4jWP8X8/wn4ECwESJ5lEDRg0YNWAwGQAAW30CnfWdHqgAAAAASUVORK5CYII=" /></td><td>Tinggi</td></tr><tr><td style="text-align: center;"><img src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAAACXBIWXMAAA7EAAAOxAGVKw4bAAAAHUlEQVQ4jWO8yMT0n4ECwESJ5lEDRg0YNWAwGQAAreIB9Mpkm3IAAAAASUVORK5CYII=" /></td><td>Sangat Tinggi</td></tr><tr><td style="text-align: center;"><img src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAAACXBIWXMAAA7EAAAOxAGVKw4bAAAAQklEQVQ4jWPU9zf+z6PFz0AO+HLtIwMLjxY/g3iwPFkGMDA+YmAiTycCjBowasCoARDA8uXaRwYGxkdkaf5y7QMDAMZ+DN0Ol9MFAAAAAElFTkSuQmCC" /></td><td></td></tr></table>', layer: layer_PrioritasPengembanganBlueGreenInfrastructureKotaCirebon_1},
+            {label: "Google Satellite", layer: layer_GoogleSatellite_0},]
+        var lay = L.control.layers.tree(null, overlaysTree,{
+            //namedToggle: true,
+            //selectorBack: false,
+            //closedSymbol: '&#8862; &#x1f5c0;',
+            //openedSymbol: '&#8863; &#x1f5c1;',
+            //collapseAll: 'Collapse all',
+            //expandAll: 'Expand all',
+            collapsed: true,
+        });
+        lay.addTo(map);
+        setBounds();
+        var i = 0;
+        layer_Administrasi_Kota_Cirebon_7.eachLayer(function(layer) {
+            var context = {
+                feature: layer.feature,
+                variables: {}
+            };
+            layer.bindTooltip((layer.feature.properties['WADMKC'] !== null?String('<div style="color: #000000; font-size: 7pt; font-weight: bold; font-family: \'Open Sans\', sans-serif;">' + layer.feature.properties['WADMKC']).replace(/\\n/g, '<br>') + '</div>':''), {permanent: true, offset: [-0, -16], className: 'css_Administrasi_Kota_Cirebon_7'});
+            labels.push(layer);
+            totalMarkers += 1;
+              layer.added = true;
+              addLabel(layer, i);
+              i++;
+        });
+        resetLabels([layer_PrioritasPengembanganBlueGreenInfrastructureKotaCirebon_1,layer_Administrasi_Kota_Cirebon_7]);
+        map.on("zoomend", function(){
+            resetLabels([layer_PrioritasPengembanganBlueGreenInfrastructureKotaCirebon_1,layer_Administrasi_Kota_Cirebon_7]);
+        });
+        map.on("layeradd", function(){
+            resetLabels([layer_PrioritasPengembanganBlueGreenInfrastructureKotaCirebon_1,layer_Administrasi_Kota_Cirebon_7]);
+        });
+        map.on("layerremove", function(){
+            resetLabels([layer_PrioritasPengembanganBlueGreenInfrastructureKotaCirebon_1,layer_Administrasi_Kota_Cirebon_7]);
+        });
+        </script>        
+    
+<script>
+(function(){
+ const layerMap={
+  priority:layer_PrioritasPengembanganBlueGreenInfrastructureKotaCirebon_1,
+  land:layer_TutupanLahanCirebonNew_6,
+  slope:layer_KemiringanLerengCirebonNew_5,
+  elev:layer_KetinggianLahanCirebonNew_4,
+  river:layer_JarakSungaiCirebonNew_3
+ };
+ const flood=layer_BahayaBanjirCirebonNew_2;
+ const names={priority:"Prioritas BGI",land:"Penggunaan lahan",slope:"Kemiringan lereng",elev:"Elevasi lahan",river:"Jarak dari sungai"};
+ const legends={
+  priority:[["#218b3d","Prioritas rendah"],["#f5d51b","Prioritas sedang"],["#f28c22","Prioritas tinggi"],["#dc3038","Prioritas sangat tinggi"]],
+  slope:[["#269a36","0–8%"],["#f3ed00","8–15%"],["#d71920",">15%"]],
+  elev:[["#269a36","0–25 m"],["#f3ed00","25–100 m"],["#d71920",">100 m"]],
+  river:[["#d71920","0–50 m"],["#f3ed00","50–100 m"],["#269a36",">100 m"]],
+  land:[["#2b8cbe","Empang"],["#f1d99c","Lahan kosong"],["#238443","Perkebunan/kebun"],["#e34a4a","Permukiman"],["#a1d76a","Sawah irigasi"],["#d9c27a","Sawah tadah hujan"],["#62b96b","Semak belukar"],["#2166ac","Sungai"],["#b9874c","Tegalan"]]
+ };
+ let current="priority", selectedDistrict="";
+ function showOnly(key){
+  Object.values(layerMap).forEach(l=>{if(map.hasLayer(l))map.removeLayer(l)});
+  if(map.hasLayer(flood))map.removeLayer(flood);
+  current=key;map.addLayer(layerMap[key]);
+  document.getElementById("legendTitle").textContent=names[key];
+  document.getElementById("legendBox").innerHTML=legends[key].map(x=>'<i class="dot" style="background:'+x[0]+'"></i>'+x[1]).join("");
+  document.querySelectorAll('input[name="thematic"]').forEach(r=>r.checked=r.value===key);
+ }
+ document.querySelectorAll('input[name="thematic"]').forEach(r=>r.addEventListener("change",()=>showOnly(r.value)));
+ document.getElementById("floodToggle").addEventListener("change",e=>{if(e.target.checked)flood.addTo(map);else map.removeLayer(flood)});
+ document.querySelectorAll(".tabs button").forEach(b=>b.addEventListener("click",()=>{
+  document.querySelectorAll(".tabs button").forEach(x=>x.classList.toggle("active",x===b));
+  ["layer","filter","stat"].forEach(v=>document.getElementById(v+"View").classList.toggle("hidden",v!==b.dataset.view));
+ }));
+
+ const navViews=["layerView","filterView","statView","methodView","aboutView"];
+ function showNavTab(tab){
+  document.querySelectorAll(".nav button").forEach(x=>x.classList.toggle("active",x.dataset.tab===tab));
+  navViews.forEach(id=>document.getElementById(id).classList.add("hidden"));
+  if(tab==="peta"){
+   document.getElementById("panelTitle").textContent="Eksplorasi peta";
+   document.getElementById("panelSub").textContent="Jelajahi prioritas pengembangan Blue-Green Infrastructure berdasarkan empat parameter spasial.";
+   document.getElementById("layerView").classList.remove("hidden");
+  }
+  if(tab==="ringkasan"){
+   document.getElementById("panelTitle").textContent="Ringkasan analisis";
+   document.getElementById("panelSub").textContent="Ringkasan distribusi kelas prioritas berdasarkan luas fitur pada peta hasil.";
+   document.getElementById("statView").classList.remove("hidden");
+  }
+  if(tab==="metodologi"){
+   document.getElementById("panelTitle").textContent="Metodologi dan skoring";
+   document.getElementById("panelSub").textContent="Parameter, bobot, kriteria, skor, dan tahapan Weighted Overlay.";
+   document.getElementById("methodView").classList.remove("hidden");
+  }
+  if(tab==="tentang"){
+   document.getElementById("panelTitle").textContent="Tentang WebGIS";
+   document.getElementById("panelSub").textContent="Informasi penelitian, sumber data, dan panduan penggunaan atlas.";
+   document.getElementById("aboutView").classList.remove("hidden");
+  }
+ }
+ document.querySelectorAll(".nav button").forEach(b=>b.addEventListener("click",()=>showNavTab(b.dataset.tab)));
+ function getFeatures(layer){let arr=[];layer.eachLayer(l=>arr.push(l.feature));return arr}
+ const features=getFeatures(layerMap.priority);
+ const order=["Rendah","Sedang","Tinggi","Sangat Tinggi"];
+ const colors={"Rendah":"#218b3d","Sedang":"#f5d51b","Tinggi":"#f28c22","Sangat Tinggi":"#dc3038"};
+ let totals={};order.forEach(k=>totals[k]=0);
+ features.forEach(f=>{let k=f.properties.Prioritas;if(totals[k]!==undefined)totals[k]+=Number(f.properties.Luas)||0});
+ const total=Object.values(totals).reduce((a,b)=>a+b,0);
+ document.getElementById("classStats").innerHTML=order.map(k=>'<div style="margin:12px 0"><div style="display:flex;justify-content:space-between;font-size:11px"><b>'+k+'</b><span>'+totals[k].toLocaleString("id-ID",{maximumFractionDigits:1})+' ha</span></div><div class="progress"><i style="width:'+(total?totals[k]/total*100:0)+'%;background:'+colors[k]+'"></i></div></div>').join("")+'<div class="statgrid"><div class="stat"><strong>'+features.length+'</strong><span>Fitur kelas kecamatan</span></div><div class="stat"><strong>'+total.toLocaleString("id-ID",{maximumFractionDigits:1})+'</strong><span>Total luas (ha)</span></div></div>';
+ // detail popup update
+ layerMap.priority.eachLayer(l=>l.on("click",e=>{
+  const p=e.target.feature.properties;
+  document.getElementById("detailContent").innerHTML='<div class="card"><span class="chip">'+(p.Prioritas||"Kelas tidak tersedia")+'</span><h3 style="font-size:20px;margin-top:10px">'+(p.WADMKC||"Wilayah")+'</h3><p>Luas kelas prioritas</p><strong style="font-size:28px;color:#092d43">'+(Number(p.Luas)||0).toLocaleString("id-ID",{maximumFractionDigits:2})+' ha</strong><p style="margin-top:8px">Skor/kelas berasal dari atribut data hasil Weighted Overlay.</p><table>'+Object.keys(p).filter(k=>p[k]!==null&&p[k]!==""&&p[k]!==undefined).map(k=>"<tr><th>"+k+"</th><td>"+p[k]+"</td></tr>").join("")+'</table></div>';
+ }));
+ // filter highlights selected district without altering data
+ const district=document.getElementById("districtFilter");
+ district.addEventListener("change",()=>{
+  selectedDistrict=district.value;
+  layerMap.priority.eachLayer(l=>{
+   const match=!selectedDistrict||l.feature.properties.WADMKC===selectedDistrict;
+   l.setStyle({opacity:match?1:0.15,fillOpacity:match?1:0.12});
+  });
+  if(selectedDistrict){const found=features.find(f=>f.properties.WADMKC===selectedDistrict);if(found){const b=L.geoJSON(found).getBounds();map.fitBounds(b.pad(.2))}}
+  else map.fitBounds([[-6.860497334326931,108.49864587082574],[-6.688280096332039,108.6174515159177]]);
+ });
+ document.getElementById("resetFilter").addEventListener("click",()=>{district.value="";district.dispatchEvent(new Event("change"))});
+ // Layer jalan dari file qgis2web terbaru. Layer ini independen dan dapat dimatikan/diaktifkan.
+ const roadLayer = L.geoJSON(json_Jalan_8, {
+   style:function(f){
+     const t=String(f.properties.JENIS||f.properties.REMARK||f.properties.KELAS||"").toLowerCase();
+     let color="#4a5260", weight=1.2, opacity=.82;
+     if(t.includes("arteri")||t.includes("utama")){color="#e56c42";weight=2.7;}
+     else if(t.includes("kolektor")){color="#d69b37";weight=2.1;}
+     else if(t.includes("lokal")){color="#53677a";weight=1.4;}
+     else if(t.includes("setapak")){color="#7d8792";weight=.8;opacity=.65;}
+     return {color:color,weight:weight,opacity:opacity};
+   },
+   onEachFeature:function(f,l){
+     const p=f.properties||{};
+     let rows=Object.keys(p).filter(k=>p[k]!==null&&p[k]!==""&&p[k]!==undefined).slice(0,12)
+       .map(k=>"<tr><th>"+k+"</th><td>"+p[k]+"</td></tr>").join("");
+     l.bindPopup("<b>Jaringan jalan</b><table>"+rows+"</table>");
+   }
+ });
+ document.getElementById("roadsToggle").addEventListener("change",e=>{
+   if(e.target.checked) roadLayer.addTo(map); else map.removeLayer(roadLayer);
+ });
+ // Layer jalan tersedia di checkbox panel dan tidak mengganggu layer prioritas/parameter.
+ showOnly("priority");
+ // hide generated qgis title and old tree control
+})();
+</script>
+
+</body>
+</html>
